@@ -32,6 +32,12 @@ fiddk-sh:ProvidedCHOShape
         sh:minCount 0 ;
     ] ;
 
+    # Kurztitel
+    sh:property [
+        sh:path rdau:P60359 ;
+        sh:minCount 0 ;
+    ] ;
+
     # Aufnahmedatum (Timespan oder Literal)
     sh:property [
         sh:path rdau:P60074 ;
