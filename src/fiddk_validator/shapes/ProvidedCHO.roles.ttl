@@ -32,9 +32,9 @@ fiddk-sh:ProvidedCHOShape
         sh:minCount 0 ;
     ] ;
 
-    # Kurztitel
+    # Thema
     sh:property [
-        sh:path rdau:P60359 ;
+        sh:path rdau:P60805 ;
         sh:minCount 0 ;
     ] ;
 
