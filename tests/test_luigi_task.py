@@ -19,7 +19,7 @@ def test_validate_rdf_task_valid_dataset_creates_reports_and_succeeds(tmp_path: 
         data_path=str(data_path),
         shacl_path=str(shacl_path),
         report_path=str(report_path),
-        inference="rdfs",
+        inference="none",
         write_text_report=True,
         fail_on_violation=True,
     )

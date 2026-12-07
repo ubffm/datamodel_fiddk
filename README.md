@@ -35,7 +35,7 @@ pip install -e .
 
 - Mit mitgelieferten Shapes:
 ```bash
-python -m fiddk_validator -d pfad/zur/daten.ttl -r build/shacl-report.ttl --inference rdfs
+python -m fiddk_validator -d pfad/zur/daten.ttl -r build/shacl-report.ttl
 ```
 
 - Mit eigenem Shapes‑Verzeichnis:
@@ -48,7 +48,7 @@ python -m fiddk_validator -d daten.ttl -s src/fiddk_validator/shapes -r build/re
   - `-s/--shapes`: SHACL-Datei oder -Verzeichnis (optional; Standard: eingepackte Shapes)
   - `-r/--report`: Report-Datei (RDF)
   - `--data-format`, `--shapes-format`, `--report-format`: explizite Formate (z. B. `turtle`, `xml`, `json-ld`)
-  - `--inference`: `none` | `rdfs` | `owlrl` (Standard `rdfs`)
+  - `--inference`: `none` | `rdfs` | `owlrl` (Standard `none`; `rdfs`/`owlrl` erzeugen generische Klassen wie `rdfs:Resource`/`rdf:Property`, die mit `Common.ttl` kollidieren)
   - `--no-text`: unterdrückt zusätzlichen Text‑Report (`.txt`)
 
 - Exit‑Codes: `0` bei Konformität, `2` bei Verstößen. Ausgabe: „Konform: ja/nein“.
@@ -57,14 +57,14 @@ python -m fiddk_validator -d daten.ttl -s src/fiddk_validator/shapes -r build/re
 
 - Beispielaufruf:
 ```bash
-python -m luigi --module fiddk_validator.luigi_tasks ValidateRDFTask --data-path daten.ttl --report-path build/report.ttl --shacl-path src/fiddk_validator/shapes --inference rdfs --write-text-report True --fail-on-violation True
+python -m luigi --module fiddk_validator.luigi_tasks ValidateRDFTask --data-path daten.ttl --report-path build/report.ttl --shacl-path src/fiddk_validator/shapes --inference none --write-text-report True --fail-on-violation True
 ```
 
-- Parameter (Auszug): `data_path`, `shacl_path` (optional), `report_path`, `data_format`/`shacl_format`/`report_format` (optional), `inference` (`rdfs`), `advanced`/`debug` (False), `write_text_report` (True), `fail_on_violation` (False/True).
+- Parameter (Auszug): `data_path`, `shacl_path` (optional), `report_path`, `data_format`/`shacl_format`/`report_format` (optional), `inference` (`none`), `advanced`/`debug` (False), `write_text_report` (True), `fail_on_violation` (False/True).
 
 ## Python‑API
 
-- `validate(data_path, shacl_path=None, data_format=None, shacl_format=None, inference="rdfs", advanced=False, debug=False) -> (conforms: bool, results_graph: rdflib.Graph, results_text: str)`
+- `validate(data_path, shacl_path=None, data_format=None, shacl_format=None, inference="none", advanced=False, debug=False) -> (conforms: bool, results_graph: rdflib.Graph, results_text: str)`
 - `validate_to_files(data_path, shacl_path, report_path, ..., write_text_report=True) -> bool`  
   Schreibt RDF‑Report (Format aus Endung oder explizit) und optional `.txt`.
 
