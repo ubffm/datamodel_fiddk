@@ -95,7 +95,7 @@ Beschreibt ein Cultural Heritage Object (CHO), im Fall des FID DK ein Objekt wie
 ![CHO_4](images/CHO_4.png)
 
 Hinweis: Abweichungen zu den EDM-Mapping-Guidelines (ProvidedCHO)
-- FID DK modelliert Inszenierungen/Produktionen/Werke als abstrakte ProvidedCHO und kennzeichnet sie über dc:type.
+- FID DK modelliert Inszenierungen/Produktionen/Werke als abstrakte ProvidedCHO und kennzeichnet sie über `dc:type` (z. B. `gnd_4117633-9` für Werke). Für solche abstrakten Werk-CHOs entfällt die `edm:type`-Pflicht.
 - FID DK nutzt die optionalen EDM-Properties dc:date, dcterms:conformsTo und edm:hasType nicht; stattdessen werden dcterms:created, dcterms:issued oder dcterms:temporal verwendet.
 - dc:title ist im FID DK auf max. 1 pro CHO beschränkt; zusätzliche Titel/Übersetzungen werden über dcterms:alternative modelliert.
 - Sprachangaben: FID DK verwendet bevorzugt ISO 639-1 (xml:lang), während EDM ISO 639-2/-3 empfiehlt.
@@ -153,7 +153,7 @@ Hinweis: Abweichungen zu den EDM-Mapping-Guidelines (ProvidedCHO)
 | edm:isSimilarTo | reference to CHO | min 0, max unbounded | Ähnliches CHO. | Referenz auf ähnliches CHO | | |
 | edm:isSuccessorOf | reference to CHO | min 0, max unbounded | Vorgängerobjekt, zu dem das CHO eine Fortsetzung bildet. | Nachfolger/Fortsetzung … | | |
 | edm:realizes | reference to abstract CHO | min 0, max unbounded | Physisches CHO realisiert ein abstraktes Informationsobjekt. | Referenz auf abstraktes Objekt … | | |
-| edm:type | literal | min 1, max 1 | Muss einer der Europeana-Typen sein (TEXT, VIDEO, SOUND, IMAGE, 3D). | Großschreibung (case-sensitive) gemäß EDM; FIDDK folgt der Vorgabe. | | |
+| edm:type | literal | min 0 (1 bei regulären CHOs), max 1 | Muss einer der Europeana-Typen sein (TEXT, VIDEO, SOUND, IMAGE, 3D). | Großschreibung (case-sensitive) gemäß EDM; FIDDK folgt der Vorgabe. Ausnahme: Bei abstrakten Werk-CHOs (gekennzeichnet über `dc:type` = `gnd_4117633-9`) wird `edm:type` nicht gesetzt. | | |
 | edm:wasPresentAt | reference to Event | min 0, max unbounded | CHO war bei einem Ereignis präsent/assoziiert. | Referenz zu Event … (FIDDK-Erweiterung) | | |
 | owl:sameAs | reference | min 0, max unbounded | Verweis auf andere Linked-Data-Repräsentation desselben Objekts. | Link zu anderer URI … | | |
 

@@ -14,7 +14,7 @@ Allgemeine Projektbeschreibung (de): http://www.ub.uni-frankfurt.de/projekte/the
 - `src/fiddk_validator/validator.py` – Kernfunktionen `validate` und `validate_to_files` (ruft pySHACL auf, lädt RDF/Shapes, serialisiert Reports).
 - `src/fiddk_validator/cli.py`, `src/fiddk_validator/__main__.py` – Kommandozeilen-Interface (`python -m fiddk_validator`).
 - `src/fiddk_validator/luigi_tasks.py` – Luigi-Task `ValidateRDFTask` für Workflow/Batch.
-- `src/fiddk_validator/shapes/*.ttl` – SHACL-Shapes für `Aggregation`, `ProvidedCHO`, `WebResource`, `Person`, `Organization`, `Place`, `TimeSpan`, `Concept`, `Event`.
+- `src/fiddk_validator/shapes/*.ttl` – SHACL-Shapes für `Aggregation`, `ProvidedCHO`, `WebResource`, `Agent`, `Person`, `Organization`, `Place`, `TimeSpan`, `Concept`, `Event`.
 - `documentation/DataModel_FIDDK_de.md` – Ausführliche Modellbeschreibung inkl. FIDDK‑Abweichungen/Erweiterungen.
 
 ## Voraussetzungen
@@ -67,13 +67,15 @@ python -m luigi --module fiddk_validator.luigi_tasks ValidateRDFTask --data-path
 - `validate(data_path, shacl_path=None, data_format=None, shacl_format=None, inference="none", advanced=False, debug=False) -> (conforms: bool, results_graph: rdflib.Graph, results_text: str)`
 - `validate_to_files(data_path, shacl_path, report_path, ..., write_text_report=True) -> bool`  
   Schreibt RDF‑Report (Format aus Endung oder explizit) und optional `.txt`.
+- `summarize_results(results_graph, max_examples=5) -> ValidationSummary`  
+  Gruppiert `sh:ValidationResult`-Einträge aus dem `results_graph` nach Shape, Constraint-Komponente, Pfad und Severity (inkl. `.to_dict()`).
 
 ## Hinweise zu den Shapes (Kurzüberblick)
 
-- `ProvidedCHO`: `edm:type` genau 1 (eine(r) von `TEXT`/`IMAGE`/`SOUND`/`VIDEO`/`3D`); wenn `TEXT`, dann muss `dc:language` vorhanden sein; `bibo:isbn`/`bibo:issn` mit Formatprüfung; umfangreiche `rdau`‑Rollen.
+- `ProvidedCHO`: `edm:type` genau 1 (eine(r) von `TEXT`/`IMAGE`/`SOUND`/`VIDEO`/`3D`), außer bei abstrakten Werk-CHOs (`dc:type` mit `gnd_4117633-9`); wenn `TEXT`, dann muss `dc:language` vorhanden sein; `bibo:isbn`/`bibo:issn` mit Formatprüfung; umfangreiche `rdau`‑Rollen.
 - `Aggregation`: `edm:aggregatedCHO`, `edm:dataProvider`, `edm:provider` jeweils 1; mindestens eines von `edm:isShownAt` oder `edm:isShownBy`.
 - `WebResource`: `dc:format` prüft MIME‑Pattern; `edm:rights` optional (0..1 IRI).
-- `Person`/`Organization`/`Place`/`Concept`: `skos:prefLabel` pro Sprach‑Tag eindeutig; zusätzlicher SPARQL‑Check für max. ein Label ohne Sprach‑Tag.
+- `Agent`/`Person`/`Organization`/`Place`/`Concept`: `skos:prefLabel` pro Sprach‑Tag eindeutig; max. ein Label ohne Sprach‑Tag.
 - `TimeSpan`: `edm:begin`/`edm:end` je max. 1 Literal; Anzeigeform via `skos:prefLabel`.
 - `Event`: `edm:happenedAt` und `edm:occurredAt` können Literal oder IRI sein; `foaf:depiction`/`foaf:homepage` max. 1 IRI.
 

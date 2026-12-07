@@ -23,6 +23,7 @@ fiddk-sh:AllowedClassShape
             edm:Event
             edm:Place
             edm:TimeSpan
+            edm:Agent
             foaf:Person
             foaf:Organization
             skos:Concept

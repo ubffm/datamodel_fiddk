@@ -167,14 +167,31 @@ fiddk-sh:ProvidedCHOShape
         sh:minCount 0 ;
     ] ;
 
-    # edm:type (1..1) mit kontrollierter Werteliste
+    # edm:type (0..1; Pflicht außer bei abstrakten Werk-CHOs mit dc:type gnd_4117633-9)
     sh:property [
         sh:path edm:type ;
-        sh:minCount 1 ;
         sh:maxCount 1 ;
         sh:datatype xsd:string ;
         sh:in ( "TEXT" "IMAGE" "SOUND" "VIDEO" "3D" ) ;
     ] ;
+
+    # Regel: edm:type ist Pflicht, außer das CHO ist über dc:type als abstraktes Werk (gnd_4117633-9) gekennzeichnet
+    sh:or (
+        [ sh:property [
+            sh:path edm:type ;
+            sh:minCount 1 ;
+        ] ]
+        [ sh:property [
+            sh:path dc:type ;
+            sh:qualifiedValueShape [
+                sh:in (
+                    <http://performing-arts.eu/discovery/concept/gnd_4117633-9>
+                    <http://performing-arts.eu/concept/gnd_4117633-9>
+                ) ;
+            ] ;
+            sh:qualifiedMinCount 1 ;
+        ] ]
+    ) ;
 
     #################################################################
     # Ergänzungen gemäß FIDDK Datenmodell – Identifikatoren & Zusatzfelder
