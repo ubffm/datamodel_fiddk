@@ -4,7 +4,7 @@ from pathlib import Path
 
 import luigi
 
-from .validator import _resolve_format, validate
+from .validator import _resolve_format, _serialize_results_graph, validate
 
 
 class ValidateRDFTask(luigi.Task):
@@ -81,17 +81,15 @@ class ValidateRDFTask(luigi.Task):
         # Zielverzeichnis sicherstellen
         Path(self.output().path).parent.mkdir(parents=True, exist_ok=True)
 
-        rfmt = self.report_format or _resolve_format(self.output().path, None) or "turtle"
-        serialized = results_graph.serialize(format=rfmt)
-        if isinstance(serialized, bytes):
-            serialized = serialized.decode("utf-8")
-
-        with self.output().open("w") as f:
-            f.write(serialized)
-
         if self.write_text_report:
             txt_path = Path(self.output().path).with_suffix(".txt")
             txt_path.write_text(results_text, encoding="utf-8")
+
+        rfmt = self.report_format or _resolve_format(self.output().path, None) or "turtle"
+        serialized = _serialize_results_graph(results_graph, rfmt)
+
+        with self.output().open("w") as f:
+            f.write(serialized)
 
         if self.fail_on_violation and not conforms:
             raise RuntimeError("SHACL-Validierung nicht konform.")

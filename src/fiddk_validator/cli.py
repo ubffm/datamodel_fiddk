@@ -2,7 +2,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .validator import _resolve_format, validate
+from .validator import _resolve_format, _serialize_results_graph, validate
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -50,13 +50,11 @@ def main(argv: list[str] | None = None) -> None:
     if args.report:
         report_path = Path(args.report)
         report_path.parent.mkdir(parents=True, exist_ok=True)
-        rfmt = args.report_format or _resolve_format(report_path, None) or "turtle"
-        serialized = results_graph.serialize(format=rfmt)
-        if isinstance(serialized, bytes):
-            serialized = serialized.decode("utf-8")
-        report_path.write_text(serialized, encoding="utf-8")
         if not args.no_text:
             report_path.with_suffix(".txt").write_text(results_text, encoding="utf-8")
+        rfmt = args.report_format or _resolve_format(report_path, None) or "turtle"
+        serialized = _serialize_results_graph(results_graph, rfmt)
+        report_path.write_text(serialized, encoding="utf-8")
     else:
         if conforms:
             print("Konform: ja")
