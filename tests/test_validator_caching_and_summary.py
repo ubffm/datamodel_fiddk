@@ -134,7 +134,10 @@ def test_summarize_results_groups_violations_and_caps_examples(tmp_path: Path) -
     group = summary.groups[0]
     assert group.count == 3
     assert group.severity == "http://www.w3.org/ns/shacl#Violation"
-    assert group.source_shape == "https://performing-arts.eu/shapes/fiddk/ProvidedCHOShape"
+    assert (
+        group.source_shape
+        == "https://performing-arts.eu/shapes/fiddk/ProvidedCHOEdmTypeOrAbstractWorkShape"
+    )
     assert group.constraint_component == "http://www.w3.org/ns/shacl#OrConstraintComponent"
     assert len(group.examples) == 2
 
@@ -265,8 +268,10 @@ def test_validate_to_files_serializes_invalid_uris_and_writes_txt_before_rdf(
     assert "%7B" in ttl_content and "%7D" in ttl_content
     assert "%3Cbr_/%3E" in ttl_content
     assert "Félix" in ttl_content
-    assert "<https://performing-arts.eu/shapes/fiddk/ProvidedCHOShape>" in ttl_content or (
-        "fiddk-sh:ProvidedCHOShape" in ttl_content
+    assert (
+        "<https://performing-arts.eu/shapes/fiddk/ProvidedCHOEdmTypeOrAbstractWorkShape>"
+        in ttl_content
+        or "fiddk-sh:ProvidedCHOEdmTypeOrAbstractWorkShape" in ttl_content
     )
 
     parsed_report = Graph()
@@ -275,7 +280,10 @@ def test_validate_to_files_serializes_invalid_uris_and_writes_txt_before_rdf(
     assert summary.conforms is False
     assert summary.total_results == 6
     source_shapes = {group.source_shape for group in summary.groups}
-    assert "https://performing-arts.eu/shapes/fiddk/ProvidedCHOShape" in source_shapes
+    assert (
+        "https://performing-arts.eu/shapes/fiddk/ProvidedCHOEdmTypeOrAbstractWorkShape"
+        in source_shapes
+    )
     assert "https://performing-arts.eu/shapes/fiddk/ValidURIShape" in source_shapes
 
     # Wenn die RDF-Serialisierung wegen eines ungültigen Formats fehlschlägt,
@@ -319,3 +327,64 @@ def test_cli_writes_reports_with_invalid_uris(tmp_path: Path) -> None:
     parsed = Graph()
     parsed.parse(str(report_path), format="turtle")
     assert len(parsed) > 0
+
+
+def test_provided_cho_or_shapes_have_distinct_messages_and_groups(tmp_path: Path) -> None:
+    data = """
+    @prefix edm: <http://www.europeana.eu/schemas/edm/> .
+
+    <http://performing-arts.eu/Record/TST_EMPTY>
+        a edm:ProvidedCHO .
+    """
+    data_path = tmp_path / "empty_cho.ttl"
+    data_path.write_text(data, encoding="utf-8")
+
+    conforms, results_graph, results_text = validate(data_path=data_path, inference="none")
+    assert conforms is False
+
+    summary = summarize_results(results_graph)
+    by_shape = {group.source_shape: group for group in summary.groups}
+    assert (
+        "https://performing-arts.eu/shapes/fiddk/ProvidedCHOTitleOrDescriptionShape" in by_shape
+    )
+    assert (
+        "https://performing-arts.eu/shapes/fiddk/ProvidedCHOSubjectTypeSpatialTemporalShape"
+        in by_shape
+    )
+    assert (
+        "https://performing-arts.eu/shapes/fiddk/ProvidedCHOEdmTypeOrAbstractWorkShape"
+        in by_shape
+    )
+    assert (
+        by_shape[
+            "https://performing-arts.eu/shapes/fiddk/ProvidedCHOTitleOrDescriptionShape"
+        ].sample_message
+        == "Mindestens eines von dc:title oder dc:description muss angegeben sein."
+    )
+    assert (
+        "Mindestens eines von dc:subject, dc:type, dcterms:spatial oder dcterms:temporal"
+        in results_text
+    )
+
+
+def test_cli_strict_warnings_fails_on_warning(tmp_path: Path) -> None:
+    data = """
+    @prefix dc: <http://purl.org/dc/elements/1.1/> .
+    @prefix edm: <http://www.europeana.eu/schemas/edm/> .
+
+    <http://performing-arts.eu/Record/TST_TEXT_NO_LANG>
+        a edm:ProvidedCHO ;
+        dc:title "Programmheft ohne Sprache"@de ;
+        dc:type "Programmheft" ;
+        edm:type "TEXT" .
+    """
+    data_path = tmp_path / "text_no_lang.ttl"
+    data_path.write_text(data, encoding="utf-8")
+
+    with pytest.raises(SystemExit) as ok_exit:
+        cli_main(["-d", str(data_path)])
+    assert ok_exit.value.code == 0
+
+    with pytest.raises(SystemExit) as strict_exit:
+        cli_main(["-d", str(data_path), "--strict-warnings"])
+    assert strict_exit.value.code == 2

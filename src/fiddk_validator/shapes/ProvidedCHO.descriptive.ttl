@@ -41,12 +41,6 @@ fiddk-sh:ProvidedCHOShape
         sh:minCount 0 ;
     ] ;
 
-    # Mindestens eins von dc:title | dc:description ist Pflicht
-    sh:or (
-      [ sh:property [ sh:path dc:title ;       sh:minCount 1 ] ]
-      [ sh:property [ sh:path dc:description ; sh:minCount 1 ] ]
-    ) ;
-
     # dc:description (0..*) – Beschreibung ODER Titel muss vorhanden sein
     sh:property [
         sh:path dc:description ;
@@ -84,14 +78,6 @@ fiddk-sh:ProvidedCHOShape
         sh:path dc:source ;
         sh:minCount 0 ;
     ] ;
-
-    # Mindestens eins von dc:subject | dc:type | dcterms:spatial | dcterms:temporal ist Pflicht
-    sh:or (
-      [ sh:property [ sh:path dc:subject ;       sh:minCount 1 ] ]
-      [ sh:property [ sh:path dc:type ;          sh:minCount 1 ] ]
-      [ sh:property [ sh:path dcterms:spatial ;  sh:minCount 1 ] ]
-      [ sh:property [ sh:path dcterms:temporal ; sh:minCount 1 ] ]
-    ) ;
 
     # dc:subject (0..*)
     sh:property [
@@ -175,7 +161,88 @@ fiddk-sh:ProvidedCHOShape
         sh:in ( "TEXT" "IMAGE" "SOUND" "VIDEO" "3D" ) ;
     ] ;
 
-    # Regel: edm:type ist Pflicht, außer das CHO ist über dc:type als abstraktes Werk (gnd_4117633-9) gekennzeichnet
+    #################################################################
+    # Ergänzungen gemäß FIDDK Datenmodell – Identifikatoren & Zusatzfelder
+    #################################################################
+
+    # bibo:isbn (0..*) – grobe Formatprüfung
+    sh:property [
+        sh:path bibo:isbn ;
+        sh:minCount 0 ;
+        sh:nodeKind sh:Literal ;
+        sh:datatype xsd:string ;
+        sh:pattern "^(?:97[89][ -]?)?(?:\\d[ -]?){9}[\\dX]$" ;
+        sh:flags "i" ;
+    ] ;
+
+    # bibo:issn (0..*) – Format ####-###X
+    sh:property [
+        sh:path bibo:issn ;
+        sh:minCount 0 ;
+        sh:nodeKind sh:Literal ;
+        sh:datatype xsd:string ;
+        sh:pattern "^\\d{4}-\\d{3}[\\dX]$" ;
+        sh:flags "i" ;
+    ] ;
+
+    # bf:partNumber (0..*)
+    sh:property [
+        sh:path bf:partNumber ;
+        sh:minCount 0 ;
+    ] ;
+
+    # bf:shelfMark (0..*)
+    sh:property [
+        sh:path bf:shelfMark ;
+        sh:minCount 0 ;
+    ] ;
+
+    # bf:subtitle (0..*)
+    sh:property [
+        sh:path bf:subtitle ;
+        sh:minCount 0 ;
+    ] ;
+
+    # dc:format (0..*)
+    sh:property [
+        sh:path dc:format ;
+        sh:minCount 0 ;
+    ] .
+
+#################################################################
+# Ausgelagerte sh:or-Regeln für ProvidedCHO (mit eigener Meldung & Severity)
+#################################################################
+
+# Mindestens eins von dc:title | dc:description ist Pflicht
+fiddk-sh:ProvidedCHOTitleOrDescriptionShape
+    a sh:NodeShape ;
+    sh:targetClass edm:ProvidedCHO ;
+    sh:severity sh:Violation ;
+    sh:message "Mindestens eines von dc:title oder dc:description muss angegeben sein."@de ;
+    sh:or (
+      [ sh:property [ sh:path dc:title ;       sh:minCount 1 ] ]
+      [ sh:property [ sh:path dc:description ; sh:minCount 1 ] ]
+    ) .
+
+# Mindestens eins von dc:subject | dc:type | dcterms:spatial | dcterms:temporal ist Pflicht
+fiddk-sh:ProvidedCHOSubjectTypeSpatialTemporalShape
+    a sh:NodeShape ;
+    sh:targetClass edm:ProvidedCHO ;
+    sh:severity sh:Violation ;
+    sh:message "Mindestens eines von dc:subject, dc:type, dcterms:spatial oder dcterms:temporal muss angegeben sein."@de ;
+    sh:or (
+      [ sh:property [ sh:path dc:subject ;       sh:minCount 1 ] ]
+      [ sh:property [ sh:path dc:type ;          sh:minCount 1 ] ]
+      [ sh:property [ sh:path dcterms:spatial ;  sh:minCount 1 ] ]
+      [ sh:property [ sh:path dcterms:temporal ; sh:minCount 1 ] ]
+    ) .
+
+# Regel: edm:type ist Pflicht, außer das CHO ist über dc:type als abstraktes Werk (gnd_4117633-9) gekennzeichnet
+fiddk-sh:ProvidedCHOEdmTypeOrAbstractWorkShape
+    a sh:NodeShape ;
+    sh:targetClass edm:ProvidedCHO ;
+    sh:severity sh:Violation ;
+    sh:message "edm:type ist Pflicht, außer das CHO ist über dc:type als abstraktes Werk (gnd_4117633-9) gekennzeichnet."@de ;
     sh:or (
         [ sh:property [
             sh:path edm:type ;
@@ -191,63 +258,14 @@ fiddk-sh:ProvidedCHOShape
             ] ;
             sh:qualifiedMinCount 1 ;
         ] ]
-    ) ;
+    ) .
 
-    #################################################################
-    # Ergänzungen gemäß FIDDK Datenmodell – Identifikatoren & Zusatzfelder
-    #################################################################
-
-    # bibo:isbn (0..1) – grobe Formatprüfung
-    sh:property [
-        sh:path bibo:isbn ;
-        sh:minCount 0 ;
-        sh:maxCount 1 ;
-        sh:nodeKind sh:Literal ;
-        sh:datatype xsd:string ;
-        sh:pattern "^(?:97[89][ -]?)?(?:\\d[ -]?){9}[\\dX]$" ;
-        sh:flags "i" ;
-    ] ;
-
-    # bibo:issn (0..1) – Format ####-###X
-    sh:property [
-        sh:path bibo:issn ;
-        sh:minCount 0 ;
-        sh:maxCount 1 ;
-        sh:nodeKind sh:Literal ;
-        sh:datatype xsd:string ;
-        sh:pattern "^\\d{4}-\\d{3}[\\dX]$" ;
-        sh:flags "i" ;
-    ] ;
-
-    # bf:partNumber (0..1)
-    sh:property [
-        sh:path bf:partNumber ;
-        sh:minCount 0 ;
-        sh:maxCount 1 ;
-    ] ;
-
-    # bf:shelfMark (0..1)
-    sh:property [
-        sh:path bf:shelfMark ;
-        sh:minCount 0 ;
-        sh:maxCount 1 ;
-    ] ;
-
-    # bf:subtitle (0..*)
-    sh:property [
-        sh:path bf:subtitle ;
-        sh:minCount 0 ;
-    ] ;
-
-    # dc:format (0..*)
-    sh:property [
-        sh:path dc:format ;
-        sh:minCount 0 ;
-    ] ;
-
-    #################################################################
-    # Regel: Wenn edm:type = "TEXT", dann muss mind. eine dc:language vorhanden sein
-    #################################################################
+# Regel: Wenn edm:type = "TEXT", dann sollte mind. eine dc:language vorhanden sein (Empfehlung / Warning)
+fiddk-sh:ProvidedCHOTextLanguageShape
+    a sh:NodeShape ;
+    sh:targetClass edm:ProvidedCHO ;
+    sh:severity sh:Warning ;
+    sh:message "Bei edm:type 'TEXT' sollte mindestens eine Sprachangabe (dc:language) vorhanden sein."@de ;
     sh:or (
         [ sh:not [
             sh:property [

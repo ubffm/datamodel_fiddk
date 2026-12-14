@@ -32,6 +32,11 @@ def main(argv: list[str] | None = None) -> None:
         help="Inferenztiefe für pySHACL",
     )
     parser.add_argument("--no-text", action="store_true", help="Keinen Text-Report erzeugen (.txt)")
+    parser.add_argument(
+        "--strict-warnings",
+        action="store_true",
+        help="Auch SHACL-Warnungen (sh:Warning) als nicht konform (Exit-Code 2) werten",
+    )
 
     args = parser.parse_args(argv)
 
@@ -44,6 +49,7 @@ def main(argv: list[str] | None = None) -> None:
         inference=args.inference,
         advanced=False,
         debug=False,
+        allow_warnings=not args.strict_warnings,
     )
 
     # Report schreiben nur, wenn -r/--report angegeben ist; dann keine Ausgabe auf stdout

@@ -524,6 +524,7 @@ def validate(
     inference: str = "none",
     advanced: bool = False,
     debug: bool = False,
+    allow_warnings: bool = True,
 ) -> tuple[bool, Graph, str]:
     data_graph = Graph()
     data_graph.parse(str(data_path), format=_resolve_format(data_path, data_format))
@@ -536,6 +537,7 @@ def validate(
         inference=inference,
         advanced=advanced,
         debug=debug,
+        allow_warnings=allow_warnings,
     )
     conforms_bool = bool(conforms)
     results_text_str = str(results_text)
@@ -561,6 +563,7 @@ def validate_to_files(
     advanced: bool = False,
     debug: bool = False,
     write_text_report: bool = True,
+    allow_warnings: bool = True,
 ) -> bool:
     conforms, results_graph, results_text = validate(
         data_path=data_path,
@@ -570,6 +573,7 @@ def validate_to_files(
         inference=inference,
         advanced=advanced,
         debug=debug,
+        allow_warnings=allow_warnings,
     )
     report_path = Path(report_path)
     report_path.parent.mkdir(parents=True, exist_ok=True)

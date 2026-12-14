@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "fiddk_validator"
-version = "0.2.0"
+version = "0.3.0"
 description = "Validierung von FID RDF-Daten (pySHACL) inkl. Luigi-Task und CLI."
 readme = "README.md"
 requires-python = ">=3.10"

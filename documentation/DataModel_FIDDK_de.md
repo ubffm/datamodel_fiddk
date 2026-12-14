@@ -57,7 +57,7 @@ Hinweise zu den Änderungen im FID DK (Application Profile, Änderungen sind **f
 ## Namespaces
 - `dc`: http://purl.org/dc/elements/1.1/
 - `dcterms`: http://purl.org/dc/terms/
-- `edm`: https://www.europeana.eu/schemas/edm/
+- `edm`: http://www.europeana.eu/schemas/edm/
 - `ore`: http://www.openarchives.org/ore/terms/
 - `owl`: http://www.w3.org/2002/07/owl#
 - `rdf`: http://www.w3.org/1999/02/22-rdf-syntax-ns#
@@ -98,7 +98,7 @@ Hinweis: Abweichungen zu den EDM-Mapping-Guidelines (ProvidedCHO)
 - FID DK modelliert Inszenierungen/Produktionen/Werke als abstrakte ProvidedCHO und kennzeichnet sie über `dc:type` (z. B. `gnd_4117633-9` für Werke). Für solche abstrakten Werk-CHOs entfällt die `edm:type`-Pflicht.
 - FID DK nutzt die optionalen EDM-Properties dc:date, dcterms:conformsTo und edm:hasType nicht; stattdessen werden dcterms:created, dcterms:issued oder dcterms:temporal verwendet.
 - dc:title ist im FID DK auf max. 1 pro CHO beschränkt; zusätzliche Titel/Übersetzungen werden über dcterms:alternative modelliert.
-- Sprachangaben: FID DK verwendet bevorzugt ISO 639-1 (xml:lang), während EDM ISO 639-2/-3 empfiehlt.
+- Sprachangaben: FID DK verwendet bevorzugt ISO 639-1 (xml:lang), während EDM ISO 639-2/-3 empfiehlt. Abweichend zu EDM ist `dc:language` bei `edm:type = "TEXT"` im FID DK nicht hart verpflichtend, sondern wird als Empfehlung (`sh:Warning`) validiert, da einige Quellsysteme (z. B. Aggregatoren oder Archiv-/Museumsdaten) keine Sprachangabe mitliefern.
 - edm:isRelatedTo wird im FID DK in der Praxis auf Konzepte/Literale beschränkt; generische Verweise werden vermieden.
 - Datumsangaben werden über `edm:TimeSpan` modelliert (`edm:begin`/`edm:end`); menschenlesbare Anzeigeformen über `skos:prefLabel`; kein `rdfs:label` an Properties.
 - Erweiterungen durch bibo/bf/rdau für Identifikatoren und Rollen, die in EDM nicht vorhanden sind (siehe Abschnitt „Zusätzliche ProvidedCHO Properties im FID DK“).
@@ -112,7 +112,7 @@ Hinweis: Abweichungen zu den EDM-Mapping-Guidelines (ProvidedCHO)
 | dc:description | literal or reference | min 0, max unbounded - entweder dc:description oder dc:title ist verpflichtend | Eine Beschreibung des CHO. Wenn kein dc:description vorhanden ist, muss ein dc:title existieren. Wenn beide vorhanden sind, sollen beide angegeben werden. <dc:description>Illustrated guide ...</dc:description> | Beschreibung … | Beschreibung | Description |
 | dc:format | literal or reference to Concept | min 0, max unbounded | Begriff(e) zur Angabe des Formats des CHO oder Dateiformats eines digitalen Objekts. Bei Bedarf „3D-PDF“ verwenden. <dc:format>paper</dc:format> | Format im Sinne von Dateiformat … | - | - |
 | dc:identifier | literal | min 0, max unbounded | Eine Kennung des originalen CHO. <dc:identifier>RP-T-1952-380</dc:identifier> | Jegliche Art … | - | - |
-| dc:language | literal | min 0, max unbounded | Sprache des CHO bzw. sprachbezogener Inhalte. Pflicht für TEXT-Objekte. ISO-639-Codes empfohlen. Wiederholbar für mehrere Sprachen. Empfehlung: zxx für nichtsprachliche Inhalte. | Abweichung zu EDM: FIDDK verwendet bevorzugt ISO 639-1 (xml:lang und Sprachwerte), während EDM ISO 639-2/-3 empfiehlt. | Sprache | Language |
+| dc:language | literal | min 0, max unbounded | Sprache des CHO bzw. sprachbezogener Inhalte. In EDM Pflicht für TEXT-Objekte. ISO-639-Codes empfohlen. Wiederholbar für mehrere Sprachen. Empfehlung: zxx für nichtsprachliche Inhalte. | Abweichung zu EDM: FIDDK verwendet bevorzugt ISO 639-1 (xml:lang und Sprachwerte), während EDM ISO 639-2/-3 empfiehlt. Bei `edm:type = "TEXT"` im FID DK empfohlen (Validierung als `sh:Warning`), da nicht alle Quellsysteme Sprachangaben liefern. | Sprache | Language |
 | dc:publisher | literal or reference to Agent | min 0, max unbounded | Der Name des Verlags. Wenn möglich, Normdatenkennungen verwenden. <dc:publisher>Oxford University Press</dc:publisher> | Verlag | an erster Stelle innerhalb von Erschienen | first position of Published |
 | dc:relation | literal or reference to CHO | min 0, max unbounded | Name oder Kennung einer verwandten Ressource, meist eines anderen CHO. Vgl. edm:isRelatedTo. <dc:relation>maps.crace.1/33</dc:relation> oder Referenz. | Generelle Verlinkung ähnlicher Objekte … | | |
 | dc:rights | literal or reference | min 0, max unbounded | Angaben zu Rechteinhaber*in oder allgemeinen Rechten. (Hinweis: edm:rights betrifft digitale Objekte.) <dc:rights>Copyright © …</dc:rights> | Rechteangaben … | Rechteangaben | Rights Statement |
@@ -167,10 +167,10 @@ Hinweis: Abweichungen zu den EDM-Mapping-Guidelines (ProvidedCHO)
 
 | Properties | Value type | Cardinality | Bibo / Bf / Rdau Note (Deutsch) | FID DK Note |
 |-----------|------------|-------------|---------------------------------|------------|
-| `bibo:isbn` | literal | min 0, max 1 | ISBN | ISBN bei Büchern; Formatprüfung auf ISBN |
-| `bibo:issn` | literal | min 0, max 1 | ISSN | ISSN bei Zeitschriften; Formatprüfung auf ISSN |
-| `bf:partNumber` | literal | min 0, max 1 | Teil- oder Abschnittsnummer eines Titels; möglicher Titelbestandteil. | Volume, Bandangabe, Jahrgang, Nummer in Serie, Opus-Nummer |
-| `bf:shelfMark` | literal | min 0, max 1 | Stück-/Signaturkennzeichen, z. B. Standort- oder andere Nummer. | Signatur |
+| `bibo:isbn` | literal | min 0, max unbounded | ISBN | ISBN bei Büchern (auch mehrere, z. B. ISBN-10/13, Print/E-Book, Teilbände); Formatprüfung auf ISBN |
+| `bibo:issn` | literal | min 0, max unbounded | ISSN | ISSN bei Zeitschriften (auch mehrere, z. B. Print/Online); Formatprüfung auf ISSN |
+| `bf:partNumber` | literal | min 0, max unbounded | Teil- oder Abschnittsnummer eines Titels; möglicher Titelbestandteil. | Volume, Bandangabe, Jahrgang, Nummer in Serie, Opus-Nummer (mehrfach möglich) |
+| `bf:shelfMark` | literal | min 0, max unbounded | Stück-/Signaturkennzeichen, z. B. Standort- oder andere Nummer. | Signatur (mehrere Signaturen/Exemplare möglich) |
 | `bf:subtitle` | literal | min 0, max unbounded | Wort/Zeichenfolge, die den Titel nach dem Haupttitel ergänzt; möglicher Titelbestandteil. | Untertitel, Titelzusätze; nicht Film-Untertitel |
 | `rdau:P60062` | literal or reference to Agent | min 0, max unbounded | „hat Produktionsfirma“ – Bezieht eine Ressource auf eine Organisation/Person, die für finanzielle, technische und organisatorische Aspekte einer Produktion (Theater, Film, Tonaufnahme, TV, Webcast etc.) verantwortlich ist. | Produktionsfirma (Theater/Film/…) |
 | `rdau:P60066` | literal or reference to Agent | min 0, max unbounded | „hat Sammler“ – Bezieht eine Ressource auf eine Person, die Materialien aus verschiedenen Quellen zu einer Sammlung zusammenführt, ordnet oder katalogisiert. | Sammler_in (nicht Kurator_in → siehe `rdau:P60376`) |
@@ -244,6 +244,7 @@ Verbindet ein Objekt (provided CHO) mit den zugehörigen Webresourcen. Sofern ni
 ![Aggregation](images/Aggregation.png)
 
 Hinweis: Abweichungen zu den EDM-Mapping-Guidelines (Aggregation)
+- `edm:isShownAt` / `edm:isShownBy` sind in EDM verpflichtend (mindestens eines von beiden), da Europeana nur Online-Objekte aggregiert. Im FID DK werden auch analoge Bestände ohne Digitalisat nachgewiesen; fehlendes `edm:isShownAt`/`edm:isShownBy` wird daher als Empfehlung (`sh:Warning`) validiert und blockiert keine analogen Nachweise.
 - edm:rights ist in EDM auf Aggregationsebene verpflichtend (1..1). Im FID DK wird edm:rights als optional (0..1) behandelt und nur befüllt, wenn eine eindeutige, konforme Rechte-URI vorliegt; andernfalls erfolgt keine Angabe auf Aggregationsebene.
 - ore:aggregates wird nicht verwendet; Verknüpfungen erfolgen über edm:hasView und edm:aggregatedCHO.
 - edm:ugc wird im FID DK nicht modelliert; kommt praktisch nicht vor (in EDM nur bei UGC-Fällen verpflichtend).
@@ -255,10 +256,10 @@ Hinweis: Abweichungen zu den EDM-Mapping-Guidelines (Aggregation)
 | ~~`ore:aggregates`~~ | ~~reference~~ | ~~min 0, max unbounded~~ | ~~(wird grundsätzlich nur über `edm:hasView` und `edm:aggregatedCHO` ausgedrückt)~~ | - |
 | `edm:aggregatedCHO` | reference to CHO | min 1, max 1 | Die Kennung des zugrunde liegenden Objekts, z. B. der Mona Lisa selbst. Dies kann eine vollständige Linked-Open-Data-URI oder ein interner Identifier sein. `<edm:aggregatedCHO rdf:resource="#UEDIN:214"/>` | Link zum zugehörigen `edm:ProvidedCHO`; mandatory |
 | `edm:dataProvider` | literal oder reference zu Agent | min 1, max 1 | Name oder Kennung der Daten liefernden Organisation (jene, die Daten an einen Aggregator liefert). Identifikatoren stehen erst zur Verfügung, wenn Europeana sein Organisationsprofil implementiert hat. Beispielkette: Datengeber → Zwischenaggregator → Aggregator. | Datengeber des ProvidedCHO … |
-| `edm:hasView` | reference to WebResource | min 0, max unbounded | Die URL einer Webresource, die eine digitale Repräsentation des CHO darstellt. Wird genutzt, wenn mehrere digitale Ansichten desselben Objekts existieren und bereits mindestens eines der obligatorischen Properties `edm:isShownAt` oder `edm:isShownBy` vorhanden ist. (Z. B. Gesamtansicht eines Schuhs und Detailansicht des Etiketts.) | Link zu Web Resource … |
+| `edm:hasView` | reference to WebResource | min 0, max unbounded | Die URL einer Webresource, die eine digitale Repräsentation des CHO darstellt. Wird in EDM genutzt, wenn mehrere digitale Ansichten desselben Objekts existieren und bereits mindestens eines der Properties `edm:isShownAt` oder `edm:isShownBy` vorhanden ist. (Z. B. Gesamtansicht eines Schuhs und Detailansicht des Etiketts.) | Link zu Web Resource … |
 | `edm:intermediateProvider` | literal oder reference zu Agent | min 0, max unbounded | Name oder Kennung einer Organisation, die Daten eines Data Providers sammelt, kuratiert oder zusammenführt, bevor sie über einen Aggregator an Europeana gelangen. Diese Instanz muss von Data Provider und Provider verschieden sein. | Zwischenaggregator … |
-| `edm:isShownAt` | reference to WebResource | min 0, max 1 | URL einer Webansicht des Objekts im vollständigen Informationskontext (z. B. Viewer mit Metadaten). Wenn keine `isShownAt`-Angabe vorhanden ist, muss `isShownBy` geliefert werden. Sind beide vorhanden, sollen beide angegeben werden; `isShownBy` wird bevorzugt. | Webansicht mit Kontext … |
-| `edm:isShownBy` | reference to WebResource | min 0, max 1 | URL einer (meist bildbasierten) Darstellung des Objekts als „plain image“ ohne Metadaten-Kontext. Muss vorhanden sein, wenn `isShownAt` fehlt. Wird bevorzugt verwendet. Europeana erzeugt automatisch Previews aus Bildlinks. | Plain-Image-Ansicht … |
+| `edm:isShownAt` | reference to WebResource | min 0, max 1 | URL einer Webansicht des Objekts im vollständigen Informationskontext (z. B. Viewer mit Metadaten). In EDM Pflicht, wenn keine `isShownBy`-Angabe vorhanden ist; sind beide vorhanden, sollen beide angegeben werden. | Webansicht mit Kontext; im FID DK empfohlen (`sh:Warning`, falls weder `edm:isShownAt` noch `edm:isShownBy` vorliegt) |
+| `edm:isShownBy` | reference to WebResource | min 0, max 1 | URL einer (meist bildbasierten) Darstellung des Objekts als „plain image“ ohne Metadaten-Kontext. In EDM Pflicht, wenn `isShownAt` fehlt. Wird bevorzugt verwendet. Europeana erzeugt automatisch Previews aus Bildlinks. | Plain-Image-Ansicht; im FID DK empfohlen (`sh:Warning`, falls weder `edm:isShownAt` noch `edm:isShownBy` vorliegt) |
 | `edm:object` | reference to WebResource | min 0, max 1 | URL einer Repräsentation des CHO, die für Vorschaubilder im Europeana-Portal genutzt wird. Muss ein Bild sein – auch wenn das Objekt eigentlich Audiomaterial ist. Kann identisch mit `edm:isShownBy` sein. | Thumbnail-Link … |
 | `edm:provider` | literal oder reference zu Agent | min 1, max 1 | Name oder Kennung des Providers, der die Daten **direkt an Europeana** liefert. Identifikatoren stehen erst zur Verfügung, wenn das Europeana-Organisationsprofil vollständig implementiert ist. | Datengeber der Aggregation … |
 | `dc:rights` | reference oder literal | min 0, max unbounded | Sollte idealerweise dem `edm:WebResource` oder `edm:ProvidedCHO` zugeordnet werden. Ist hier hauptsächlich zur Übernahme aus ESE-Daten enthalten, wenn nicht eindeutig ist, worauf sich die Rechte beziehen. | Rechteangaben für Aggregation … |

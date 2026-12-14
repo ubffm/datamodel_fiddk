@@ -19,6 +19,7 @@ class ValidateRDFTask(luigi.Task):
     debug = luigi.BoolParameter(default=False)
     write_text_report = luigi.BoolParameter(default=True)
     fail_on_violation = luigi.BoolParameter(default=False)
+    allow_warnings = luigi.BoolParameter(default=True)
 
     def output(self):
         return luigi.LocalTarget(self.report_path)
@@ -76,6 +77,7 @@ class ValidateRDFTask(luigi.Task):
             inference=self.inference,
             advanced=self.advanced,
             debug=self.debug,
+            allow_warnings=self.allow_warnings,
         )
 
         # Zielverzeichnis sicherstellen

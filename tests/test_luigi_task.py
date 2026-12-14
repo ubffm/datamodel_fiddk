@@ -118,3 +118,45 @@ def test_validate_rdf_task_invalid_uris_fail_on_violation_false_creates_reports(
     parsed_report = Graph()
     parsed_report.parse(str(report_path), format="turtle")
     assert len(parsed_report) > 0
+
+
+def test_validate_rdf_task_succeeds_with_warnings_when_fail_on_violation_true(
+    tmp_path: Path,
+) -> None:
+    data = """
+    @prefix dc: <http://purl.org/dc/elements/1.1/> .
+    @prefix edm: <http://www.europeana.eu/schemas/edm/> .
+    @prefix ore: <http://www.openarchives.org/ore/terms/> .
+
+    <http://performing-arts.eu/Record/TST_WARN>
+        a edm:ProvidedCHO ;
+        dc:title "Analoger Text"@de ;
+        dc:type "Buch" ;
+        edm:type "TEXT" .
+
+    <http://performing-arts.eu/aggregation/TST_WARN>
+        a ore:Aggregation ;
+        edm:aggregatedCHO <http://performing-arts.eu/Record/TST_WARN> ;
+        edm:dataProvider "Beispiel-Archiv"@de ;
+        edm:provider "FID Darstellende Kunst"@de .
+    """
+    data_path = tmp_path / "warnings_only.ttl"
+    data_path.write_text(data, encoding="utf-8")
+    shacl_path = Path(__file__).resolve().parents[1] / "src" / "fiddk_validator" / "shapes"
+    report_path = tmp_path / "warn_report.ttl"
+
+    task = ValidateRDFTask(
+        data_path=str(data_path),
+        shacl_path=str(shacl_path),
+        report_path=str(report_path),
+        inference="none",
+        write_text_report=True,
+        fail_on_violation=True,
+    )
+
+    success = luigi.build([task], workers=1, local_scheduler=True)
+    assert success is True
+    assert task.complete() is True
+    txt_content = report_path.with_suffix(".txt").read_text(encoding="utf-8")
+    assert "Conforms: True" in txt_content
+    assert "Severity: sh:Warning" in txt_content

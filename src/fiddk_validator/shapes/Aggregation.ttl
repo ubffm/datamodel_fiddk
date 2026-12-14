@@ -94,9 +94,14 @@ fiddk-sh:AggregationShape
         sh:minCount 0 ;
         sh:maxCount 1 ;
         sh:nodeKind sh:IRI ;
-    ] ;
+    ] .
 
-    # Mindestens eines von edm:isShownAt oder edm:isShownBy ist erforderlich
+# Mindestens eines von edm:isShownAt oder edm:isShownBy sollte vorhanden sein (Warning für analoge Bestände)
+fiddk-sh:AggregationShownAtOrByShape
+    a sh:NodeShape ;
+    sh:targetClass ore:Aggregation ;
+    sh:severity sh:Warning ;
+    sh:message "Mindestens eines von edm:isShownAt oder edm:isShownBy sollte angegeben sein."@de ;
     sh:or (
       [ sh:property [ sh:path edm:isShownAt ; sh:minCount 1 ] ]
       [ sh:property [ sh:path edm:isShownBy ; sh:minCount 1 ] ]
