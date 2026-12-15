@@ -76,9 +76,9 @@ python -m luigi --module fiddk_validator.luigi_tasks ValidateRDFTask --data-path
 - `ProvidedCHO`: `edm:type` genau 1 (eine(r) von `TEXT`/`IMAGE`/`SOUND`/`VIDEO`/`3D`), außer bei abstrakten Werk-CHOs (`dc:type` mit `gnd_4117633-9`); wenn `TEXT`, dann `dc:language` empfohlen (`sh:Warning`); `bibo:isbn`/`bibo:issn` (mehrfach möglich) mit Formatprüfung; `bf:partNumber`/`bf:shelfMark` mehrfach möglich; umfangreiche `rdau`‑Rollen.
 - `Aggregation`: `edm:aggregatedCHO`, `edm:dataProvider`, `edm:provider` jeweils 1; mindestens eines von `edm:isShownAt` oder `edm:isShownBy` empfohlen (`sh:Warning`).
 - `WebResource`: `dc:format` prüft MIME‑Pattern; `edm:rights` optional (0..1 IRI).
-- `Agent`/`Person`/`Organization`/`Place`/`Concept`: `skos:prefLabel` pro Sprach‑Tag eindeutig; max. ein Label ohne Sprach‑Tag.
+- `Agent`/`Person`/`Organization`/`Place`/`Concept`: `skos:prefLabel` pro Sprach‑Tag eindeutig; max. ein Label ohne Sprach‑Tag; `Organization`: `foaf:homepage` mehrfach als IRI möglich.
 - `TimeSpan`: `edm:begin`/`edm:end` je max. 1 Literal; Anzeigeform via `skos:prefLabel`.
-- `Event`: `edm:happenedAt` und `edm:occurredAt` können Literal oder IRI sein; `foaf:depiction`/`foaf:homepage` max. 1 IRI.
+- `Event`: `edm:happenedAt` und `edm:occurredAt` können Literal oder IRI sein; `foaf:depiction` max. 1 IRI, `foaf:homepage` mehrfach als IRI möglich.
 
 ## Dokumentation
 

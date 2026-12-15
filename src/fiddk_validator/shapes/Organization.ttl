@@ -73,7 +73,6 @@ fiddk-sh:OrganizationShape
     sh:property [
         sh:path foaf:homepage ;
         sh:minCount 0 ;
-        sh:maxCount 1 ;
         sh:nodeKind sh:IRI ;
     ] ;
 

@@ -378,7 +378,7 @@ Hier auf Basis von `foaf:Organization` der Object Templates, im Original EDM gib
 Hinweis: Abweichungen zu den EDM-Mapping-Guidelines (Organization)
 - Namensführung über `skos:prefLabel`/`skos:altLabel`; Gründungs-/Auflösungsdaten via `rdau:P60524`/`rdau:P60525`; `edm:acronym` wird nicht verwendet.
 - Europeana-spezifische Felder (`edm:organizationScope`, `edm:organizationDomain`, `edm:organizationSector`, `edm:geographicLevel`) sind im FID DK derzeit ungenutzt.
-- Zusätze im FID DK: `edm:isNextInSequence` (zeitliche Folge) und `foaf:depiction`.
+- Zusätze im FID DK: `edm:isNextInSequence` (zeitliche Folge) und `foaf:depiction`; `foaf:homepage` darf im FID DK abweichend zu EDM mehrfach angegeben werden.
 
 | Properties | Value type | Cardinality | EDM Note (Deutsch) | FID DK Note |
 |-----------|------------|-------------|---------------------|------------|
@@ -396,7 +396,7 @@ Hinweis: Abweichungen zu den EDM-Mapping-Guidelines (Organization)
 | ~~`edm:language`~~ | ~~literal or reference~~ | ~~min 1, max 1~~ | – | Europeana-spezifisch |
 | ~~`edm:country`~~ | ~~literal or reference to Place~~ | ~~min 1, max 1~~ | Der von Europeana vergebene Länderwert. | Europeana-spezifisch |
 | ~~`edm:europeanaRole`~~ | ~~literal or reference~~ | ~~min 1, max 1~~ | Rolle der Organisation im Kontext von Europeana. | Europeana-spezifisch |
-| `foaf:homepage` | reference | min 0, max 1 | URL der Homepage der Körperschaft. | Homepage der Körperschaft |
+| `foaf:homepage` | reference | min 0, max unbounded | URL der Homepage der Körperschaft (in EDM max. 1). | Homepage der Körperschaft (im FID DK mehrfach möglich) |
 | `foaf:logo` | reference | min 0, max 1 | – | Logo der Körperschaft |
 | `edm:wasPresentAt` | reference to Event | min 0, max unbounded | – | Verweis auf Ereignis (Art der Beteiligung unklar) |
 | `dcterms:hasPart` | reference to Agent | min 0, max unbounded | Verweist auf eine Körperschaft, die Teil der beschriebenen Körperschaft ist. `<dcterms:hasPart rdf:resource="http://identifier/partOfCorporation/"/>` | Untergeordnete Körperschaften |
@@ -526,7 +526,7 @@ Properties | Value type | Cardinality | EDM Note | FIDDK Note
 Properties | Value type | Cardinality | FIDDK Note
 ------------|------------|------------|------------|
 `foaf:depiction` | reference | min 0, max 1 | Referenz zu einem Bild des Ereignisses
-`foaf:homepage` |	reference | min 0, max 1 | Homepage zum Ereignis
+`foaf:homepage` |	reference | min 0, max unbounded | Homepage zum Ereignis (mehrfach möglich)
 
 <a id="statistik"></a>
 ## Statistik
