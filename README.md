@@ -77,7 +77,8 @@ python -m luigi --module fiddk_validator.luigi_tasks ValidateRDFTask --data-path
 - `Aggregation`: `edm:aggregatedCHO`, `edm:dataProvider`, `edm:provider` jeweils 1; mindestens eines von `edm:isShownAt` oder `edm:isShownBy` empfohlen (`sh:Warning`).
 - `WebResource`: `dc:format` prüft MIME‑Pattern; `edm:rights` optional (0..1 IRI).
 - `Agent`/`Person`/`Organization`/`Place`/`Concept`: `skos:prefLabel` pro Sprach‑Tag eindeutig; max. ein Label ohne Sprach‑Tag; `Organization`: `foaf:homepage` mehrfach als IRI möglich.
-- `TimeSpan`: `edm:begin`/`edm:end` je max. 1 Literal; Anzeigeform via `skos:prefLabel`.
+- `TimeSpan`: `edm:begin`/`edm:end` je max. 1 Literal mit ISO‑8601-/Solr-Datumsprüfung und Reihenfolgeprüfung (`edm:begin <= edm:end`, inkl. Plausibilitätswarnung bei unplausiblen v.-Chr.-Jahren); Anzeigeform via `skos:prefLabel`.
+- Datums- und Intervall-Literale: typisierte XSD-Daten (`xsd:dateTime`, `xsd:date`, `xsd:gYearMonth`, `xsd:gYear`) sowie Datums-/Intervall-Literale an Datums-Properties werden auf gültige Kalenderdaten und korrekte Intervallreihenfolge geprüft.
 - `Event`: `edm:happenedAt` und `edm:occurredAt` können Literal oder IRI sein; `foaf:depiction` max. 1 IRI, `foaf:homepage` mehrfach als IRI möglich.
 
 ## Dokumentation

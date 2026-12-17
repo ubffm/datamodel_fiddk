@@ -48,7 +48,8 @@ fiddk-sh:TimeSpanShape
         sh:nodeKind sh:Literal ;
     ] ;
 
-    # edm:begin (0..1)
+    # edm:begin (0..1) – ISO-8601-/Solr-Datumsformat und Reihenfolge (edm:begin <= edm:end)
+    # werden zusätzlich im Validator (validator.py) geprüft.
     sh:property [
         sh:path edm:begin ;
         sh:minCount 0 ;
